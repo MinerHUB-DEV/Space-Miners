@@ -7,7 +7,6 @@
     <style>
         :root {
             --neon-blue: #00d4ff;
-            --neon-purple: #9d00ff;
             --glass: rgba(255, 255, 255, 0.1);
         }
         body {
@@ -45,6 +44,7 @@
             background: var(--neon-blue); border: none; color: black;
             padding: 14px; border-radius: 10px; font-weight: bold;
             cursor: pointer; margin-bottom: 12px; transition: 0.2s;
+            display: flex; justify-content: space-between; align-items: center;
         }
         .shop-btn:disabled { background: #444; color: #888; cursor: not-allowed; }
 
@@ -67,7 +67,6 @@
             background: white; color: black; flex: 2; 
             border: none; padding: 10px; cursor: pointer; font-weight: bold; border-radius: 5px;
         }
-        /* Active State for Buttons */
         .admin-btn.active { background: #00ff00; box-shadow: 0 0 10px #00ff00; }
 
         .disable-btn {
@@ -123,9 +122,16 @@
         <div class="side-panel">
             <h2 style="text-align:center; margin-top:0;">⚙️ Upgrades</h2>
             <p style="text-align:center; font-size:0.9rem; color: #aaa;">CPS: <span id="cps-display">0</span></p>
-            <button class="shop-btn" id="buy-drill" onclick="buyItem('drill')">🤖 Robo-Drill (15)</button>
-            <button class="shop-btn" id="buy-drone" onclick="buyItem('drone')">🛸 Drone Fleet (100)</button>
-            <button class="shop-btn" id="buy-cannon" onclick="buyItem('cannon')">🛰️ Plasma Cannon (500)</button>
+            
+            <button class="shop-btn" id="buy-drill" onclick="buyItem('drill')">
+                <span>🤖 Robo-Drill</span> <span id="drill-price">15</span>
+            </button>
+            <button class="shop-btn" id="buy-drone" onclick="buyItem('drone')">
+                <span>🛸 Drone Fleet</span> <span id="drone-price">100</span>
+            </button>
+            <button class="shop-btn" id="buy-cannon" onclick="buyItem('cannon')">
+                <span>🛰️ Plasma Cannon</span> <span id="cannon-price">500</span>
+            </button>
             
             <div id="admin-panel">
                 <h3 style="margin:0 0 10px 0; color: white; text-align:center; text-shadow: 2px 2px black;">OWNER PANEL</h3>
@@ -148,18 +154,19 @@
             </div>
 
             <input type="text" id="secret-input" placeholder="Secret Code..." oninput="checkCode()">
-
             <button id="reset-btn" style="background:transparent; color:#888; border:none; cursor:pointer; margin-top:auto; font-size: 0.7rem;" onclick="location.reload()">Refresh Page</button>
         </div>
     </div>
 
     <script>
+        // --- LOAD SAVED DATA OR SET DEFAULTS ---
         let crystals = parseFloat(localStorage.getItem('crystals')) || 0;
         let cps = parseFloat(localStorage.getItem('cps')) || 0;
-        let baseCps = cps; // Tracks real progress
-        let drillCost = 15;
-        let droneCost = 100;
-        let cannonCost = 500;
+        let baseCps = cps; 
+        
+        let drillCost = parseFloat(localStorage.getItem('drillCost')) || 15;
+        let droneCost = parseFloat(localStorage.getItem('droneCost')) || 100;
+        let cannonCost = parseFloat(localStorage.getItem('cannonCost')) || 500;
         
         let godClickActive = false;
         let speedCheatActive = false;
@@ -183,11 +190,11 @@
             speedCheatActive = enable;
             const btn = document.getElementById('speed-btn');
             if (enable) {
-                baseCps = cps; // Remember what they had
+                baseCps = cps;
                 cps = (cps === 0) ? 5000 : cps * 10;
                 btn.classList.add('active');
             } else {
-                cps = baseCps; // Restore original
+                cps = baseCps;
                 btn.classList.remove('active');
             }
             updateUI();
@@ -201,10 +208,9 @@
         }
 
         function fullReset() {
-            if(confirm("OWNER: Reset EVERYTHING to 0?")) {
-                crystals = 0;
-                cps = 0;
-                baseCps = 0;
+            if(confirm("OWNER: Reset EVERYTHING?")) {
+                crystals = 0; cps = 0; baseCps = 0;
+                drillCost = 15; droneCost = 100; cannonCost = 500;
                 localStorage.clear();
                 toggleSpeed(false);
                 toggleGod(false);
@@ -218,11 +224,21 @@
             document.getElementById('my-best').innerText = Math.floor(crystals).toLocaleString();
             document.getElementById('cps-display').innerText = cps.toFixed(1);
             
+            // Update Prices in UI
+            document.getElementById('drill-price').innerText = Math.floor(drillCost).toLocaleString();
+            document.getElementById('drone-price').innerText = Math.floor(droneCost).toLocaleString();
+            document.getElementById('cannon-price').innerText = Math.floor(cannonCost).toLocaleString();
+
+            // Disable buttons if too expensive
             document.getElementById('buy-drill').disabled = crystals < drillCost;
             document.getElementById('buy-drone').disabled = crystals < droneCost;
             document.getElementById('buy-cannon').disabled = crystals < cannonCost;
 
+            // Save Progress
             localStorage.setItem('crystals', crystals);
+            localStorage.setItem('drillCost', drillCost);
+            localStorage.setItem('droneCost', droneCost);
+            localStorage.setItem('cannonCost', cannonCost);
             if (!speedCheatActive) localStorage.setItem('cps', cps);
         }
 
@@ -242,9 +258,24 @@
         };
 
         function buyItem(item) {
-            if(item === 'drill' && crystals >= drillCost) { crystals -= drillCost; cps += 1; baseCps += 1; }
-            if(item === 'drone' && crystals >= droneCost) { crystals -= droneCost; cps += 8; baseCps += 8; }
-            if(item === 'cannon' && crystals >= cannonCost) { crystals -= cannonCost; cps += 40; baseCps += 40; }
+            if(item === 'drill' && crystals >= drillCost) { 
+                crystals -= drillCost; 
+                cps += 1; 
+                baseCps += 1; 
+                drillCost *= 1.15; // 15% price increase
+            }
+            if(item === 'drone' && crystals >= droneCost) { 
+                crystals -= droneCost; 
+                cps += 8; 
+                baseCps += 8; 
+                droneCost *= 1.20; // 20% price increase
+            }
+            if(item === 'cannon' && crystals >= cannonCost) { 
+                crystals -= cannonCost; 
+                cps += 40; 
+                baseCps += 40; 
+                cannonCost *= 1.25; // 25% price increase
+            }
             updateUI();
         }
 
