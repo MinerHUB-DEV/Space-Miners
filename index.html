@@ -48,7 +48,6 @@
         }
         .shop-btn:disabled { background: #444; color: #888; cursor: not-allowed; }
 
-        /* --- OWNER PANEL PULSE --- */
         #admin-panel {
             display: none; 
             padding: 15px; border-radius: 15px; margin-top: 10px;
@@ -135,21 +134,17 @@
             
             <div id="admin-panel">
                 <h3 style="margin:0 0 10px 0; color: white; text-align:center; text-shadow: 2px 2px black;">OWNER PANEL</h3>
-                
                 <div class="admin-group">
                     <button class="admin-btn" onclick="addMoney()">+1B Crystals</button>
                 </div>
-
                 <div class="admin-group">
                     <button id="speed-btn" class="admin-btn" onclick="toggleSpeed(true)">10x Speed</button>
                     <button class="disable-btn" onclick="toggleSpeed(false)">OFF</button>
                 </div>
-
                 <div class="admin-group">
                     <button id="god-btn" class="admin-btn" onclick="toggleGod(true)">God Click</button>
                     <button class="disable-btn" onclick="toggleGod(false)">OFF</button>
                 </div>
-
                 <button class="danger-btn" onclick="fullReset()">Reset Player (To 0)</button>
             </div>
 
@@ -159,7 +154,6 @@
     </div>
 
     <script>
-        // --- LOAD SAVED DATA OR SET DEFAULTS ---
         let crystals = parseFloat(localStorage.getItem('crystals')) || 0;
         let cps = parseFloat(localStorage.getItem('cps')) || 0;
         let baseCps = cps; 
@@ -180,11 +174,7 @@
             }
         }
 
-        // --- OWNER FUNCTIONS ---
-        function addMoney() { 
-            crystals += 1000000000; 
-            updateUI(); 
-        }
+        function addMoney() { crystals += 1000000000; updateUI(); }
         
         function toggleSpeed(enable) { 
             speedCheatActive = enable;
@@ -218,23 +208,17 @@
             }
         }
 
-        // --- CORE GAME ---
         function updateUI() {
             document.getElementById('crystal-count').innerText = Math.floor(crystals).toLocaleString();
             document.getElementById('my-best').innerText = Math.floor(crystals).toLocaleString();
             document.getElementById('cps-display').innerText = cps.toFixed(1);
-            
-            // Update Prices in UI
             document.getElementById('drill-price').innerText = Math.floor(drillCost).toLocaleString();
             document.getElementById('drone-price').innerText = Math.floor(droneCost).toLocaleString();
             document.getElementById('cannon-price').innerText = Math.floor(cannonCost).toLocaleString();
-
-            // Disable buttons if too expensive
             document.getElementById('buy-drill').disabled = crystals < drillCost;
             document.getElementById('buy-drone').disabled = crystals < droneCost;
             document.getElementById('buy-cannon').disabled = crystals < cannonCost;
 
-            // Save Progress
             localStorage.setItem('crystals', crystals);
             localStorage.setItem('drillCost', drillCost);
             localStorage.setItem('droneCost', droneCost);
@@ -245,7 +229,6 @@
         document.getElementById('asteroid-img').onclick = (e) => {
             let power = godClickActive ? 1000000000 : (1 + (cps * 0.15));
             crystals += power;
-            
             const num = document.createElement('div');
             num.className = 'floating-num';
             num.innerText = "+" + Math.floor(power).toLocaleString();
@@ -258,24 +241,9 @@
         };
 
         function buyItem(item) {
-            if(item === 'drill' && crystals >= drillCost) { 
-                crystals -= drillCost; 
-                cps += 1; 
-                baseCps += 1; 
-                drillCost *= 1.15; // 15% price increase
-            }
-            if(item === 'drone' && crystals >= droneCost) { 
-                crystals -= droneCost; 
-                cps += 8; 
-                baseCps += 8; 
-                droneCost *= 1.20; // 20% price increase
-            }
-            if(item === 'cannon' && crystals >= cannonCost) { 
-                crystals -= cannonCost; 
-                cps += 40; 
-                baseCps += 40; 
-                cannonCost *= 1.25; // 25% price increase
-            }
+            if(item === 'drill' && crystals >= drillCost) { crystals -= drillCost; cps += 1; baseCps += 1; drillCost *= 1.15; }
+            if(item === 'drone' && crystals >= droneCost) { crystals -= droneCost; cps += 8; baseCps += 8; droneCost *= 1.20; }
+            if(item === 'cannon' && crystals >= cannonCost) { crystals -= cannonCost; cps += 40; baseCps += 40; cannonCost *= 1.25; }
             updateUI();
         }
 
@@ -289,11 +257,7 @@
             }
         };
 
-        setInterval(() => {
-            crystals += (cps / 10);
-            updateUI();
-        }, 100);
-
+        setInterval(() => { crystals += (cps / 10); updateUI(); }, 100);
         updateUI();
     </script>
 </body>
